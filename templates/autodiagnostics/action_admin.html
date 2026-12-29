@@ -9,24 +9,24 @@
 <fieldset>
 <div class="form-group">
  <label for="link_code" class="control-label">
- Link Code:
+ <#LANG_AUTODIAGNOSTICS_LINK_CODE#>:
   <#LANG_HCB#>diagnosticscode<#LANG_HCE#>
  </label>
  <input type="text" name="link_code" id="link_code" value="[#LINK_CODE#]" class="form-control">
 </div>
  <div class="form-group">
   <label for="post_every" class="control-label">
-   Post diagnostics data automatically every... (<#LANG_HOURS#>):
+   <#LANG_AUTODIAGNOSTICS_POST_EVERY#> (<#LANG_HOURS#>):
   </label>
   <select name="post_every" id="post_every" class="form-control">
-   <option value="0">Disabled</option>
+   <option value="0"><#LANG_AUTODIAGNOSTICS_DISABLED#></option>
    <option value="6"[#if POST_EVERY="6"#] selected[#endif#]>6</option>
    <option value="12"[#if POST_EVERY="12"#] selected[#endif#]>12</option>
    <option value="24"[#if POST_EVERY="24"#] selected[#endif#]>24</option>
   </select>
  </div>
 <div class="form-group">
-<button type="submit" name="subm" value="Submit" class="btn btn-primary"><#LANG_UPDATE#></button>
+<button type="submit" name="subm" value="<#LANG_SUBMIT#>" class="btn btn-primary"><#LANG_UPDATE#></button>
 <input type="hidden" name="view_mode" value="update_settings">
 <input type="hidden" name="mode" value="update">
 </div>
@@ -36,6 +36,6 @@
 [#if LINK_CODE!=""#]
 <hr>
 <div>
- <a href="?view_mode=send_data" class="btn btn-default btn-success">Send diagnostic data now</a>
+ <a href="?view_mode=send_data" class="btn btn-default btn-success"><#LANG_AUTODIAGNOSTICS_SEND_NOW#></a>
 </div>
 [#endif#]

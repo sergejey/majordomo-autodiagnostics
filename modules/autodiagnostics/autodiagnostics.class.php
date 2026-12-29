@@ -8,6 +8,31 @@
 */
 //
 //
+if (!function_exists('autodiagnostics_text')) {
+  function autodiagnostics_text($key, $default = '')
+  {
+    static $loaded = false;
+    $requestedKey = $key;
+    if (!$loaded) {
+      $loaded = true;
+      if (defined('ROOT')) {
+        $lang = defined('SETTINGS_SITE_LANGUAGE') ? strtolower((string)SETTINGS_SITE_LANGUAGE) : '';
+        if ($lang == 'ua') {
+          $lang = 'uk';
+        }
+        $prefix = ROOT . 'languages/autodiagnostics_';
+        if ($lang != '' && file_exists($prefix . $lang . '.php')) {
+          include_once($prefix . $lang . '.php');
+        }
+        if (file_exists($prefix . 'default.php')) {
+          include_once($prefix . 'default.php');
+        }
+      }
+    }
+    $name = 'LANG_' . $requestedKey;
+    return defined($name) ? constant($name) : $default;
+  }
+}
 class autodiagnostics extends module {
 /**
 * autodiagnostics
@@ -21,6 +46,14 @@ function autodiagnostics() {
   $this->title="Auto Diagnostics";
   $this->module_category="<#LANG_SECTION_SYSTEM#>";
   $this->checkInstalled();
+}
+/**
+* Localized module text with English fallback.
+*
+* @access public
+*/
+function t($key, $default = '') {
+  return autodiagnostics_text($key, $default);
 }
 /**
 * saveParams
@@ -126,7 +159,7 @@ function admin(&$out) {
 
  if ($this->view_mode=='send_data') {
      $this->sendDataNow();
-     $this->redirect("?ok_msg=".urldecode('Data sent'));
+     $this->redirect("?ok_msg=".urlencode($this->t('AUTODIAGNOSTICS_DATA_SENT', 'Data sent')));
  }
 
  if ($this->view_mode=='update_settings') {
@@ -138,7 +171,7 @@ function admin(&$out) {
 }
 
 function sendDataNow() {
-    DebMes("Sending out diagnostics data",'diagnostics');
+    DebMes($this->t('AUTODIAGNOSTICS_LOG_SENDING', 'Sending out diagnostics data'), 'diagnostics');
 
     $locale = !empty($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? strip_tags($_SERVER['HTTP_ACCEPT_LANGUAGE']) : 'unknown';
 
@@ -161,7 +194,7 @@ function sendDataNow() {
     curl_setopt($ch, CURLOPT_HTTPHEADER, array("Accept-Language: $locale"));
     $result = curl_exec($ch);
 
-    DebMes("Server response: \n".$result,'diagnostics');
+    DebMes(sprintf($this->t('AUTODIAGNOSTICS_LOG_RESPONSE', "Server response: \n%s"), $result), 'diagnostics');
 
     if ($result!='') {
         return json_decode($result,true);
@@ -184,7 +217,7 @@ function usual(&$out) {
  $this->getConfig();
   if ($event=='HOURLY') {
       $h=(int)date('H');
-      DebMes("Processing HOURLY event with configured every ".$this->config['POST_EVERY']." and the H is $h",'diagnostics');
+      DebMes(sprintf($this->t('AUTODIAGNOSTICS_LOG_HOURLY', 'Processing HOURLY event with configured every %s and the H is %s'), $this->config['POST_EVERY'], $h), 'diagnostics');
       if ($this->config['POST_EVERY']=='6' && ($h==2 || $h==8 || $h==14 || $h==20)) {
           $this->sendDataNow();
       } elseif ($this->config['POST_EVERY']=='12' && ($h==2 || $h==14)) {
